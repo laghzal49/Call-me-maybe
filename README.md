@@ -345,8 +345,8 @@ functions, CPU only):
 
 ## Testing Strategy
 
-No automated test suite is included; validation was done by hand, end to
-end, against the real model on every change:
+The repository includes offline automated regression tests (see below).
+Earlier real-model validation was reported using:
 
 1. `make lint` and `make lint-strict` — flake8 and mypy (including
    `--strict`) both pass with zero issues.
@@ -371,9 +371,9 @@ end, against the real model on every change:
 - Python json documentation: https://docs.python.org/3/library/json.html
 - Qwen3 model family: https://huggingface.co/Qwen
 - AI usage: AI tools were used as an assistant during development — for
-  debugging help, code review, and polishing this README. The design,
-  implementation, and final decisions are my own, and every change was
-  tested end-to-end before being kept.
+  debugging help, code review, and documentation. Real-model checks and
+  offline regression tests serve different purposes; neither is a guarantee
+  of correctness for unseen prompts.
 
 ### Offline regression tests
 
