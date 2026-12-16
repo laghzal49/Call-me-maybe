@@ -377,14 +377,19 @@ Earlier real-model validation was reported using:
 
 ### Offline regression tests
 
-After installing the project dependencies, run:
+Run in the project environment with `uv run python -m unittest discover -s tests`.
+For a lightweight environment with no inference backend:
 
 ```sh
+python -m venv .venv-offline
+. .venv-offline/bin/activate
+python -m pip install numpy 'pydantic>=2,<3'
 python -m unittest discover -s tests
 ```
 
-These tests use a fake model and byte tokenizer, so they do not download model
-weights. They cover JSON escaping, Unicode and leading spaces, numeric context,
+These tests use a fake model and byte tokenizer: no Torch, inference SDK,
+or model weights are needed. The CLI also serves `--help` before loading the
+inference backend. They cover JSON escaping, Unicode and leading spaces, numeric context,
 invalid logits/vocabulary IDs, empty input, and partial batch failures.
 Successful results are still written when another prompt fails, but the CLI
 exits with status 1 so scripts can detect the incomplete batch. Empty input

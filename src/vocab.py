@@ -3,11 +3,25 @@ token-id groups (digits, quotes, plain text, end-of-value markers)
 that the Decoder uses to mask logits during constrained decoding."""
 
 import json
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Protocol, runtime_checkable
 
 from pydantic import BaseModel, ConfigDict, PrivateAttr
 
-from llm_sdk import Small_LLM_Model
+class EncodedTokens(Protocol):
+    """A batched token sequence returned by the tokenizer."""
+
+    def tolist(self) -> List[List[int]]: ...
+
+
+@runtime_checkable
+class TokenModel(Protocol):
+    """Model behavior needed by the decoder, independent of the SDK."""
+
+    def get_path_to_vocab_file(self) -> str: ...
+    def encode(self, text: str) -> EncodedTokens: ...
+    def decode(self, ids: List[int]) -> str: ...
+    def get_logits_from_input_ids(self, input_ids: List[int]) -> List[float]:
+        ...
 
 
 def _load_vocab(path: str) -> Dict[str, int]:
@@ -60,7 +74,7 @@ class Vocab(BaseModel):
 
     model_config = ConfigDict(arbitrary_types_allowed=True)
 
-    llm: Small_LLM_Model
+    llm: TokenModel
     digit_ids: List[int]
     quote_ids: List[int]
     plain_ids: List[int]
@@ -70,7 +84,7 @@ class Vocab(BaseModel):
 
     _encode_cache: Dict[str, List[int]] = PrivateAttr(default_factory=dict)
 
-    def __init__(self, llm: Small_LLM_Model) -> None:
+    def __init__(self, llm: TokenModel) -> None:
         """Derive the token-id groups from the model's vocab file.
 
         Args:

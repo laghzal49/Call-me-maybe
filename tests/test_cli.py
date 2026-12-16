@@ -22,7 +22,7 @@ class CliTests(unittest.TestCase):
             with (patch.object(cli, "parse_args", return_value=args),
                   patch.object(cli, "parse_prompts", return_value=[]),
                   patch.object(cli, "parse_functions", return_value={}),
-                  patch.object(cli, "Small_LLM_Model") as model):
+                  patch.object(cli, "load_model") as model):
                 cli.main()
             model.assert_not_called()
             self.assertEqual(json.loads(Path(output).read_text()), [])
@@ -39,7 +39,7 @@ class CliTests(unittest.TestCase):
             with (patch.object(cli, "parse_args", return_value=args),
                   patch.object(cli, "parse_prompts", return_value=prompts),
                   patch.object(cli, "parse_functions", return_value={}),
-                  patch.object(cli, "Small_LLM_Model"),
+                  patch.object(cli, "load_model"),
                   patch.object(cli, "Vocab"),
                   patch.object(cli, "Decoder") as decoder):
                 decoder.return_value.run.side_effect = [

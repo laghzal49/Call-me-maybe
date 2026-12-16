@@ -8,11 +8,10 @@ from typing import List, cast
 from unittest.mock import Mock, patch
 
 import numpy as np
-from llm_sdk import Small_LLM_Model
 
 from src.decoder import Decoder
 from src.parsing import FunctionDefinition, TypeSchema
-from src.vocab import Vocab, _load_vocab
+from src.vocab import TokenModel, Vocab, _load_vocab
 
 
 class DecoderTests(unittest.TestCase):
@@ -23,7 +22,7 @@ class DecoderTests(unittest.TestCase):
         tokens = {chr(i) if i < 128 else f"byte_{i}": i
                   for i in range(256)}
         self.path.write_text(json.dumps(tokens), encoding="utf-8")
-        self.model = Mock(spec=Small_LLM_Model)
+        self.model = Mock(spec=TokenModel)
         self.model.get_path_to_vocab_file.return_value = str(self.path)
         self.model.encode.side_effect = lambda s: np.array(
             [list(s.encode("utf-8"))]
@@ -32,7 +31,7 @@ class DecoderTests(unittest.TestCase):
             "utf-8", errors="replace"
         )
         self.decoder = Decoder(
-            functions={}, vocab=Vocab(cast(Small_LLM_Model, self.model))
+            functions={}, vocab=Vocab(cast(TokenModel, self.model))
         )
 
     def emit(self, text: str) -> None:
@@ -108,7 +107,7 @@ class DecoderTests(unittest.TestCase):
 
     def test_unicode_digits_are_not_number_tokens(self) -> None:
         self.path.write_text(json.dumps({"0": 48, '"': 34, "²": 178}))
-        vocab = Vocab(cast(Small_LLM_Model, self.model))
+        vocab = Vocab(cast(TokenModel, self.model))
         self.assertNotIn(178, vocab.digit_ids)
 
     def test_invalid_vocab_ids_are_rejected(self) -> None:

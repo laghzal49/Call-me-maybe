@@ -8,16 +8,22 @@ import sys
 import time
 from typing import List
 
-from llm_sdk import Small_LLM_Model
 from src.decoder import Decoder, JsonObject
 from src.parsing import parse_functions, parse_prompts
-from src.vocab import Vocab
+from src.vocab import TokenModel, Vocab
 
 MODEL_CHOICES = ["Qwen/Qwen3-0.6B", "Qwen/Qwen2.5-0.5B-Instruct"]
 DEFAULT_MODEL = MODEL_CHOICES[0]
 DEFAULT_FUNCTIONS = "data/input/functions_definition.json"
 DEFAULT_INPUT = "data/input/function_calling_tests.json"
 DEFAULT_OUTPUT = "data/output/function_calling_results.json"
+
+
+def load_model(model_name: str) -> TokenModel:
+    """Import the inference SDK only when a prompt needs a model."""
+    from llm_sdk import Small_LLM_Model
+
+    return Small_LLM_Model(model_name=model_name)
 
 
 def write_results(path: str, results: List[JsonObject]) -> None:
@@ -96,7 +102,7 @@ def main() -> None:
 
     start = time.time()
     try:
-        llm = Small_LLM_Model(model_name=args.model)
+        llm = load_model(args.model)
         vocab = Vocab(llm)
         decoder = Decoder(
             functions=functions, vocab=vocab, verbose=args.verbose
